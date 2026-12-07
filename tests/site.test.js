@@ -890,20 +890,26 @@ test("Adsterra units are installed once on indexable pages and excluded from tru
   assert.deepEqual([...indexablePages].sort(), sitemapPages, "all indexable pages must be in the sitemap");
   for (const file of indexablePages) {
     const html = read(file);
-    assert.equal(countMatches(html, /5d2a09f34441d80c4a5995ae3e54b536\.js/g), 1, `${file} pop-under`);
-    assert.equal(countMatches(html, /e461d4af3610582a106c32482d369235\/invoke\.js/g), 1, `${file} native loader`);
+    assert.equal(countMatches(html, /https:\/\/abscloud\.org\/1\/5d2a09f34441d80c4a5995ae3e54b536/g), 1, `${file} pop-under`);
+    assert.equal(countMatches(html, /https:\/\/bauval\.org\/21\/e461d4af3610582a106c32482d369235/g), 1, `${file} native loader`);
     assert.equal(countMatches(html, /id="container-e461d4af3610582a106c32482d369235"/g), 1, `${file} native container`);
-    assert.equal(countMatches(html, /xy8zg4ej\?key=282d2d4e1c52fa187575a744758bc9b7/g), 1, `${file} smart link`);
-    assert.equal(countMatches(html, /2923dcc7f61626eb194c14860c70a4e7\.js/g), 1, `${file} social bar`);
-    assert.equal(countMatches(html, /dcab946f2471e698948f018c75a3a664\/invoke\.js/g), 1, `${file} 160x600 loader`);
+    assert.equal(countMatches(html, /https:\/\/araplhn\.org\/4\/282d2d4e1c52fa187575a744758bc9b7/g), 1, `${file} smart link`);
+    assert.equal(countMatches(html, /https:\/\/bauval\.org\/14\/2923dcc7f61626eb194c14860c70a4e7/g), 1, `${file} social bar`);
+    assert.equal(countMatches(html, /data-key="dcab946f2471e698948f018c75a3a664"/g), 1, `${file} 160x600 loader`);
+    assert.equal(countMatches(html, /data-adsterra-banner/g), 6, `${file} six banner placements`);
+    for (const unit of ["32716829", "32716830", "32716831", "32716832", "32716833", "30827538"]) {
+      assert.equal(countMatches(html, new RegExp(`data-ad-unit="${unit}"`, "g")), 1, `${file} unit ${unit}`);
+    }
+    assert.equal(countMatches(html, /src="\/adsterra-banners\.js\?v=20261207-auto-ads" defer/g), 1, `${file} automatic banner loader`);
+    assert.doesNotMatch(html, /incompatibletorchvulture\.com|data-consent|type="text\/plain"/, `${file} current automatic scripts`);
     assert.match(html, /rel="sponsored nofollow noopener noreferrer"/, `${file} sponsored relationship`);
-    assert.ok(html.indexOf("5d2a09f34441d80c4a5995ae3e54b536.js") < html.indexOf("</head>"), `${file} pop-under in head`);
+    assert.ok(html.indexOf("https://abscloud.org/1/5d2a09f34441d80c4a5995ae3e54b536") < html.indexOf("</head>"), `${file} pop-under in head`);
     assert.ok(html.indexOf("class=\"adsterra-zone\"") < html.indexOf("<footer class=\"site-footer\">"), `${file} ad units before footer`);
-    assert.ok(html.indexOf("2923dcc7f61626eb194c14860c70a4e7.js") < html.indexOf("</body>"), `${file} social bar before body end`);
+    assert.ok(html.indexOf("https://bauval.org/14/2923dcc7f61626eb194c14860c70a4e7") < html.indexOf("</body>"), `${file} social bar before body end`);
   }
 
   for (const file of ["privacy.html", "terms.html", "contact.html", "404.html"]) {
-    assert.doesNotMatch(read(file), /incompatibletorchvulture\.com/, `${file} must remain ad-free`);
+    assert.doesNotMatch(read(file), /incompatibletorchvulture\.com|bauval\.org|abscloud\.org|araplhn\.org|adsterra-banners\.js/, `${file} must remain ad-free`);
   }
 
   const privacy = read("privacy.html");
